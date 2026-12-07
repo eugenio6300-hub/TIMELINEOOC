@@ -1,0 +1,74 @@
+/* 빠른 시작 버튼, 헤더 이미지 조절, 자르기 창, 타임라인 속 헤더 이미지 */
+
+/* ---------- 빠른 시작 (OOC 복사 / 붙여넣기) ---------- */
+.quick { display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 14px; background: #f4f4f5; }
+.quick__step { display: flex; align-items: center; gap: 12px; }
+.quick__num {
+  width: 26px; height: 26px; flex-shrink: 0; border-radius: 50%; background: #18181b; color: #fff;
+  font: 700 13px 'Space Grotesk', sans-serif; display: flex; align-items: center; justify-content: center;
+}
+.quick__text { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 14px; line-height: 1.35; }
+.quick__text span { font-size: 12px; color: #52525b; }
+.quick__btn { min-height: 44px; min-width: 96px; font-size: 14px; flex-shrink: 0; }
+.quick .help { background: #fff; margin-top: 2px; }
+
+/* ---------- 패널 컨트롤 ---------- */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+label.btn { cursor: pointer; }
+#cover-file:focus-visible + .btns #cover-pick { outline: 2px solid #18181b; outline-offset: 2px; }
+.cover-opts { display: flex; flex-direction: column; gap: 10px; }
+.cover-opts[hidden] { display: none; }
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 4px; border-radius: 12px; background: #f4f4f5; }
+.seg__btn { min-height: 40px; border: 0; border-radius: 9px; background: transparent; font-size: 13px; color: #3f3f46; }
+.seg__btn[aria-pressed="true"] { background: #fff; color: #18181b; font-weight: 700; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
+.range { width: 100%; height: 32px; accent-color: #18181b; }
+
+/* ---------- 자르기 창 ---------- */
+.crop-frame {
+  position: relative; width: 100%; aspect-ratio: 3; overflow: hidden; border-radius: 12px;
+  background: #e4e4e7; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none;
+}
+.crop-frame:active { cursor: grabbing; }
+.crop-frame::after { /* 3분할 안내선 */
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background:
+    linear-gradient(90deg, transparent 33.2%, rgba(255,255,255,.55) 33.3%, rgba(255,255,255,.55) 33.5%, transparent 33.6%, transparent 66.5%, rgba(255,255,255,.55) 66.6%, rgba(255,255,255,.55) 66.8%, transparent 66.9%),
+    linear-gradient(transparent 33.2%, rgba(255,255,255,.55) 33.3%, rgba(255,255,255,.55) 33.5%, transparent 33.6%, transparent 66.5%, rgba(255,255,255,.55) 66.6%, rgba(255,255,255,.55) 66.8%, transparent 66.9%);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1);
+}
+.crop-img { position: absolute; left: 0; top: 0; max-width: none; transform-origin: 0 0; pointer-events: none; }
+
+/* ---------- 타임라인 속 헤더 이미지 ---------- */
+/* 각 테마의 바깥 여백을 변수로 받아 헤더를 카드 끝까지 넓힘 */
+.tl { --pad-t: 40px; --pad-x: 32px; }
+.tl--band { --pad-t: 28px; --pad-x: 18px; }
+@media (max-width: 480px) { .tl { --pad-t: 30px; --pad-x: 20px; } .tl--band { --pad-x: 18px; } }
+
+.tl-cover {
+  background-size: cover; background-position: center; background-repeat: no-repeat;
+}
+/* 글자 뒤 배경 */
+.tl-head.has-cover {
+  margin-top: calc(-1 * var(--pad-t));
+  margin-left: calc(-1 * var(--pad-x));
+  margin-right: calc(-1 * var(--pad-x));
+  padding: calc(var(--pad-t) + 8px) var(--pad-x) 24px;
+  min-height: 180px;
+  display: flex; flex-direction: column; justify-content: flex-end;
+}
+.tl-head.has-cover > :not(.tl-cover) { position: relative; z-index: 1; }
+.tl-head.has-cover .tl-cover { position: absolute; top: 0; left: 0; right: 0; bottom: 0; }
+/* 에디토리얼은 헤더 밑줄을 본문 폭에 맞춤 */
+.tl--editorial .tl-head.has-cover { border-bottom: 0; }
+.tl--editorial .tl-head.has-cover + .tl-list { border-top: 2px solid currentColor; }
+
+/* 제목 위 배너 */
+.tl-cover--banner {
+  margin: calc(-1 * var(--pad-t)) calc(-1 * var(--pad-x)) 24px;
+  height: 0; /* padding-top 으로 비율 유지 (JS가 넣음) */
+}
+.tl--band .tl-cover--banner { border-radius: 0; }
+.tl--diary .tl-cover--banner { margin-bottom: 28px; }

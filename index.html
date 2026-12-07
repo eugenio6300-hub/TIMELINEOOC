@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>OOC 타임라인</title>
+<meta name="description" content="AI 채팅 OOC 결과물을 붙여넣으면 두 사람의 타임라인 이미지로 만들어 드려요.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Space+Grotesk:wght@500;700&family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/themes.css">
+<link rel="stylesheet" href="css/cover.css">
+</head>
+<body>
+<header class="site-head">
+  <div class="site-head__inner">
+    <div class="logo">
+      <span class="logo__mark" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v18"/><circle cx="12" cy="7" r="2.2" fill="#fff"/><circle cx="12" cy="17" r="2.2" fill="#fff"/></svg>
+      </span>
+      <span class="logo__text">OOC 타임라인</span>
+    </div>
+    <p class="site-head__desc">AI 채팅 결과물을 붙여넣으면 두 사람의 타임라인이 완성돼요</p>
+  </div>
+</header>
+
+<main class="layout">
+  <section class="panel" aria-labelledby="step1">
+    <h1 id="step1" class="step">1. 결과물 붙여넣기</h1>
+
+    <div class="quick">
+      <div class="quick__step">
+        <span class="quick__num">1</span>
+        <div class="quick__text"><b>OOC 복사</b><span>AI 채팅에 붙여넣고 보내세요</span></div>
+        <button type="button" class="btn-primary quick__btn" id="btn-copy-ooc">OOC 복사</button>
+      </div>
+      <div class="quick__step">
+        <span class="quick__num">2</span>
+        <div class="quick__text"><b>결과물 붙여넣기</b><span>AI 답변을 복사한 뒤 누르세요</span></div>
+        <button type="button" class="btn-primary quick__btn" id="btn-paste">붙여넣기</button>
+      </div>
+      <details class="help">
+        <summary>OOC 문구 보기</summary>
+        <pre id="ooc-prompt" class="help__pre">OOC: 현재 에피소드를 종료. 완전히 별개의 새로운 에피소드 시작. 지금부터 유저노트/캐릭터성/장, 단기기억을 참고하여 두 사람의 타임라인을 작성한다. 사건은 10개 이하로 설정하며. 사건은 두 사람의 인생에 중요한 분기가 된 사건과 두 사람의 만남, 그리고 두 사람의 만남 이후 관계 발전에 중요한 계기가 된 사건을 포함한다. 양식은 다음과 같다.
+
+# 사건 1
+사건 이름:
+날짜:
+사건 요약:</pre>
+      </details>
+    </div>
+
+    <label for="ooc" class="label">AI가 쓴 결과물 (직접 붙여넣거나 고쳐도 돼요, 최대 10개)</label>
+    <textarea id="ooc" class="textarea" placeholder="# 사건 1&#10;사건 이름: …&#10;날짜: …&#10;사건 요약: …"></textarea>
+    <div class="row">
+      <p id="status" class="status" aria-live="polite"></p>
+      <div class="btns">
+        <button type="button" class="btn" id="btn-sample">예시</button>
+        <button type="button" class="btn" id="btn-clear">지우기</button>
+      </div>
+    </div>
+
+    <h2 class="step">2. 꾸미기</h2>
+    <div class="grid2">
+      <div class="field"><label for="name-a" class="label">첫 번째 이름</label><input id="name-a" class="input" maxlength="20"></div>
+      <div class="field"><label for="name-b" class="label">두 번째 이름</label><input id="name-b" class="input" maxlength="20"></div>
+    </div>
+    <div class="field">
+      <label for="title" class="label">제목 (비워두면 "이름 &amp; 이름")</label>
+      <input id="title" class="input" maxlength="40" placeholder="예: 바다가 보이는 정류장에서">
+    </div>
+
+    <fieldset class="fieldset">
+      <legend class="label">헤더 이미지</legend>
+      <input type="file" id="cover-file" accept="image/*" class="sr-only">
+      <div class="btns">
+        <label for="cover-file" class="btn" id="cover-pick">이미지 고르기</label>
+        <button type="button" class="btn" id="cover-recrop" hidden>다시 자르기</button>
+        <button type="button" class="btn" id="cover-remove" hidden>빼기</button>
+      </div>
+      <div id="cover-opts" class="cover-opts" hidden>
+        <div class="seg" role="group" aria-label="이미지 배치">
+          <button type="button" class="seg__btn" data-mode="bg" aria-pressed="true">글자 뒤 배경</button>
+          <button type="button" class="seg__btn" data-mode="banner" aria-pressed="false">제목 위 배너</button>
+        </div>
+        <div class="field">
+          <label for="cover-opacity" class="label label--sm">투명도 <b id="cover-opacity-val">35%</b></label>
+          <input type="range" id="cover-opacity" class="range" min="5" max="100" step="5" value="35">
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset class="fieldset">
+      <legend class="label">테마</legend>
+      <div id="theme-list" class="theme-grid"></div>
+    </fieldset>
+
+    <fieldset class="fieldset">
+      <legend class="label">색상</legend>
+      <div class="grid2">
+        <div class="color-field">
+          <input type="color" id="color-p" class="color-input" aria-label="주색 고르기">
+          <div class="field"><label for="hex-p" class="label label--sm">주색</label><input id="hex-p" class="input input--hex" maxlength="7"></div>
+        </div>
+        <div class="color-field">
+          <input type="color" id="color-s" class="color-input" aria-label="보조색 고르기">
+          <div class="field"><label for="hex-s" class="label label--sm">보조색</label><input id="hex-s" class="input input--hex" maxlength="7"></div>
+        </div>
+      </div>
+      <div id="palette-list" class="palette-grid" aria-label="추천 색 조합"></div>
+      <button type="button" class="btn btn--ghost" id="btn-reset-color">테마 기본색으로</button>
+    </fieldset>
+
+    <button type="button" class="btn-primary" id="btn-save">이미지로 저장</button>
+  </section>
+
+  <section class="preview" id="preview" aria-label="미리보기">
+    <div id="empty" class="empty">아직 인식된 사건이 없어요.<br>왼쪽에 <b># 사건 1</b> 형식의 결과물을 붙여넣어 주세요.</div>
+    <div id="stage" class="stage"></div>
+  </section>
+</main>
+
+<div class="mobile-bar">
+  <button type="button" class="btn" id="m-preview">미리보기</button>
+  <button type="button" class="btn-primary" id="m-save">이미지 저장</button>
+</div>
+
+<div id="modal" class="modal" hidden>
+  <div class="modal__box" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <h2 id="modal-title" class="modal__title">이미지가 준비됐어요</h2>
+    <p class="modal__hint">모바일은 이미지를 길게 눌러 저장할 수 있어요.</p>
+    <img id="modal-img" class="modal__img" alt="완성된 타임라인 이미지">
+    <div class="modal__btns">
+      <a id="modal-dl" class="btn-primary" download="timeline.png">다운로드</a>
+      <button type="button" class="btn" id="modal-close">닫기</button>
+    </div>
+  </div>
+</div>
+
+<div id="crop" class="modal" hidden>
+  <div class="modal__box" role="dialog" aria-modal="true" aria-labelledby="crop-title">
+    <h2 id="crop-title" class="modal__title">이미지 자르기</h2>
+    <p class="modal__hint">드래그해서 위치를, 슬라이더(두 손가락)로 크기를 맞춰요.</p>
+    <div class="seg" role="group" aria-label="비율">
+      <button type="button" class="seg__btn" data-ratio="3" aria-pressed="true">3:1</button>
+      <button type="button" class="seg__btn" data-ratio="2" aria-pressed="false">2:1</button>
+      <button type="button" class="seg__btn" data-ratio="1.777" aria-pressed="false">16:9</button>
+      <button type="button" class="seg__btn" data-ratio="1" aria-pressed="false">1:1</button>
+    </div>
+    <div id="crop-frame" class="crop-frame"><img id="crop-img" class="crop-img" alt="" draggable="false"></div>
+    <div class="field">
+      <label for="crop-zoom" class="label label--sm">확대</label>
+      <input type="range" id="crop-zoom" class="range" min="1" max="4" step="0.01" value="1">
+    </div>
+    <div class="modal__btns">
+      <button type="button" class="btn-primary" id="crop-ok">적용</button>
+      <button type="button" class="btn" id="crop-cancel">취소</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" hidden></div>
+
+<script src="js/parser.js"></script>
+<script src="js/color.js"></script>
+<script src="js/themes.js"></script>
+<script src="js/render.js"></script>
+<script src="js/export.js"></script>
+<script src="js/cover.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

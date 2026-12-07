@@ -1,0 +1,176 @@
+/* 타임라인 테마. 색은 JS가 넣는 변수(--p 주색, --s 보조색 등)를 씁니다.
+   --p-soft / --p-faint : 주색을 연하게, --p-deep : 주색을 진하게
+   --s-soft : 보조색을 연하게, --s-deep : 보조색을 진하게
+   --on-p : 주색 위 글자색, --ink-s / --ink-ss : 보조색(연한 보조색) 위 글자색
+   --band / --band-on : 그라데 밴드에서 칸마다 바뀌는 색 */
+
+/* ---------- 공통 ---------- */
+.tl {
+  width: 100%; max-width: 640px; margin: 0 auto; padding: 40px 32px 26px;
+  border-radius: 20px; position: relative; overflow: hidden;
+  font-family: 'Noto Sans KR', sans-serif; word-break: keep-all; overflow-wrap: anywhere;
+}
+.tl *, .tl *::before, .tl *::after { box-sizing: border-box; }
+.tl-head { margin-bottom: 28px; position: relative; }
+.tl-kicker { font: 500 11px 'Space Grotesk', sans-serif; letter-spacing: 0.2em; opacity: 0.7; }
+.tl-title { margin: 6px 0 0; font-size: 28px; font-weight: 900; line-height: 1.3; letter-spacing: -0.02em; }
+.tl-amp { margin: 0 0.3em; color: var(--p); }
+.tl-names { margin-top: 4px; font-size: 14px; font-weight: 500; opacity: 0.8; }
+.tl-sub { margin-top: 4px; font-size: 13px; opacity: 0.65; }
+.tl-list { list-style: none; margin: 0; padding: 0; position: relative; }
+.tl-item { display: flex; gap: 18px; position: relative; }
+.tl-marker { position: relative; flex-shrink: 0; display: flex; justify-content: center; }
+.tl-body { flex: 1; min-width: 0; padding-bottom: 28px; }
+.tl-date { display: block; font-size: 12px; }
+.tl-date:empty { display: none; }
+.tl-name { margin: 2px 0 0; font-size: 17px; font-weight: 700; line-height: 1.45; }
+.tl-sum { margin: 6px 0 0; font-size: 14px; line-height: 1.75; white-space: pre-line; }
+.tl-foot { margin-top: 6px; font-size: 11px; text-align: right; opacity: 0.5; position: relative; }
+@media (max-width: 480px) {
+  .tl { padding: 30px 20px 20px; border-radius: 16px; }
+  .tl-title { font-size: 24px; }
+  .tl-item { gap: 14px; }
+}
+
+/* ---------- 1. 라인 ---------- */
+.tl--line { background: #fff; color: #18181b; }
+.tl--line .tl-kicker { color: var(--p); opacity: 1; }
+.tl--line .tl-marker { width: 30px; }
+.tl--line .tl-no {
+  width: 30px; height: 30px; border-radius: 50%; background: var(--p); color: var(--on-p);
+  font: 700 12px 'Space Grotesk', sans-serif; display: flex; align-items: center; justify-content: center; position: relative; z-index: 1;
+}
+.tl--line .tl-item:not(:last-child) .tl-marker::after {
+  content: ''; position: absolute; top: 36px; bottom: 6px; left: 14px; width: 2px; border-radius: 1px; background: var(--s);
+}
+.tl--line .tl-body { padding-top: 4px; }
+.tl--line .tl-date { color: #71717a; }
+.tl--line .tl-sum { color: #3f3f46; }
+
+/* ---------- 2. 카드 ---------- */
+.tl--card { background: var(--s-soft); color: var(--ink-ss); }
+.tl--card .tl-head { text-align: center; }
+.tl--card .tl-item {
+  background: #fff; color: #1c1917; border-radius: 16px; padding: 20px 22px; margin-bottom: 18px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+}
+.tl--card .tl-item:last-child { margin-bottom: 0; }
+.tl--card .tl-item:not(:last-child)::after {
+  content: ''; position: absolute; left: 50%; bottom: -18px; width: 2px; height: 18px; margin-left: -1px; background: var(--s-deep);
+}
+.tl--card .tl-marker { width: 40px; justify-content: flex-start; }
+.tl--card .tl-no { font: 700 28px/1 'Space Grotesk', sans-serif; color: var(--p); }
+.tl--card .tl-body { padding-bottom: 0; }
+.tl--card .tl-date {
+  display: inline-block; background: var(--p-faint); color: var(--p-deep);
+  border-radius: 999px; padding: 2px 10px; font-weight: 500;
+}
+.tl--card .tl-sum { color: #44403c; }
+.tl--card .tl-foot { margin-top: 14px; }
+@media (max-width: 480px) {
+  .tl--card .tl-item { padding: 16px; }
+  .tl--card .tl-marker { width: 32px; }
+  .tl--card .tl-no { font-size: 22px; }
+}
+
+/* ---------- 3. 나이트 ---------- */
+.tl--night { background: #0f0f13; color: #fafafa; }
+.tl--night .tl-title:not(.tl-title--custom) { display: flex; align-items: center; gap: 12px; }
+.tl--night .tl-title:not(.tl-title--custom) .tl-amp {
+  flex: 1; height: 1px; margin: 0; background: var(--p); font-size: 0; color: transparent; opacity: 0.7;
+}
+.tl--night .tl-marker { width: 12px; }
+.tl--night .tl-no {
+  width: 11px; height: 11px; margin-top: 6px; border-radius: 50%; background: var(--p); font-size: 0; color: transparent;
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.07), 0 0 14px var(--p); position: relative; z-index: 1;
+}
+.tl--night .tl-item:not(:last-child) .tl-marker::after {
+  content: ''; position: absolute; top: 24px; bottom: 6px; left: 5px; width: 1px; background: var(--s);
+}
+.tl--night .tl-date { color: var(--p); font-weight: 500; }
+.tl--night .tl-sum { color: #a1a1aa; }
+
+/* ---------- 4. 에디토리얼 ---------- */
+.tl--editorial { background: var(--s); color: var(--ink-s); }
+.tl--editorial .tl-head { padding-bottom: 18px; margin-bottom: 0; border-bottom: 2px solid currentColor; }
+.tl--editorial .tl-amp { color: var(--p); }
+.tl--editorial .tl-item { padding: 20px 0; gap: 16px; border-bottom: 1px solid rgba(127, 127, 127, 0.3); }
+.tl--editorial .tl-item:last-child { border-bottom: 0; }
+.tl--editorial .tl-marker { width: 64px; justify-content: flex-start; }
+.tl--editorial .tl-no { font: 700 40px/1 'Space Grotesk', sans-serif; letter-spacing: -0.03em; color: var(--p); }
+.tl--editorial .tl-body { padding-bottom: 0; }
+.tl--editorial .tl-date { font-weight: 700; letter-spacing: 0.02em; opacity: 0.7; }
+.tl--editorial .tl-name { font-size: 19px; font-weight: 900; }
+.tl--editorial .tl-sum { opacity: 0.85; }
+@media (max-width: 480px) {
+  .tl--editorial .tl-marker { width: 46px; }
+  .tl--editorial .tl-no { font-size: 30px; }
+}
+
+/* ---------- 5. 좌우 교차 ---------- */
+.tl--center { background: #fff; color: #18181b; }
+.tl--center .tl-head { text-align: center; }
+.tl--center .tl-list::before {
+  content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--s);
+}
+.tl--center .tl-item { width: 50%; padding-right: 26px; margin-bottom: 14px; }
+.tl--center .tl-item:nth-child(even) { margin-left: 50%; padding-right: 0; padding-left: 26px; }
+.tl--center .tl-marker { position: absolute; top: 16px; right: -8px; }
+.tl--center .tl-item:nth-child(even) .tl-marker { right: auto; left: -8px; }
+.tl--center .tl-no {
+  width: 16px; height: 16px; border-radius: 50%; background: var(--p); border: 3px solid #fff;
+  box-shadow: 0 0 0 2px var(--p); font-size: 0; color: transparent; display: block;
+}
+.tl--center .tl-body { background: var(--p-faint); border-radius: 14px; padding: 14px 16px; }
+.tl--center .tl-item:nth-child(odd) .tl-body { text-align: right; }
+.tl--center .tl-date { color: var(--p-deep); font-weight: 700; }
+.tl--center .tl-name { font-size: 16px; }
+.tl--center .tl-sum { font-size: 13px; color: #3f3f46; }
+@media (max-width: 520px) {
+  .tl--center .tl-list::before { left: 8px; }
+  .tl--center .tl-item, .tl--center .tl-item:nth-child(even) { width: 100%; margin-left: 0; padding: 0 0 0 30px; }
+  .tl--center .tl-marker, .tl--center .tl-item:nth-child(even) .tl-marker { left: 0; right: auto; }
+  .tl--center .tl-item:nth-child(odd) .tl-body { text-align: left; }
+}
+
+/* ---------- 6. 다이어리 ---------- */
+.tl--diary { background: var(--s); color: var(--ink-s); font-family: 'Gowun Batang', serif; }
+.tl--diary::before {
+  content: ''; position: absolute; top: 12px; left: 12px; right: 12px; bottom: 12px;
+  border: 1.5px dashed var(--p); border-radius: 12px; opacity: 0.45; pointer-events: none;
+}
+.tl--diary .tl-head { text-align: center; }
+.tl--diary .tl-kicker { font-family: 'Gowun Batang', serif; letter-spacing: 0.3em; }
+.tl--diary .tl-title { font-weight: 700; letter-spacing: 0; }
+.tl--diary .tl-marker { width: 32px; }
+.tl--diary .tl-no {
+  width: 32px; height: 32px; border-radius: 50%; border: 1.5px solid var(--p); background: var(--s); color: var(--p);
+  font: 700 13px 'Gowun Batang', serif; display: flex; align-items: center; justify-content: center; position: relative; z-index: 1;
+}
+.tl--diary .tl-item:not(:last-child) .tl-marker::after {
+  content: ''; position: absolute; top: 38px; bottom: 6px; left: 15px; width: 0; border-left: 2px dotted var(--p); opacity: 0.6;
+}
+.tl--diary .tl-body { padding-top: 5px; }
+.tl--diary .tl-date { color: var(--p-deep); font-weight: 700; }
+.tl--diary .tl-name { font-weight: 700; font-size: 18px; }
+.tl--diary .tl-sum { opacity: 0.85; line-height: 1.85; }
+.tl--diary .tl-foot { font-family: 'Gowun Batang', serif; }
+
+/* ---------- 7. 그라데 밴드 ---------- */
+.tl--band { background: #fff; color: #18181b; padding: 28px 18px 18px; }
+.tl--band .tl-head { padding: 6px 6px 0; margin-bottom: 20px; }
+.tl--band .tl-item {
+  background: var(--band); color: var(--band-on); border-radius: 18px; padding: 20px 22px;
+  margin-bottom: 8px; overflow: hidden; gap: 12px;
+}
+.tl--band .tl-marker { order: 2; align-items: flex-start; }
+.tl--band .tl-no { font: 700 52px/0.85 'Space Grotesk', sans-serif; opacity: 0.25; }
+.tl--band .tl-body { padding-bottom: 0; }
+.tl--band .tl-date { font-weight: 700; opacity: 0.8; }
+.tl--band .tl-name { font-size: 18px; }
+.tl--band .tl-sum { opacity: 0.88; }
+.tl--band .tl-foot { padding-right: 6px; }
+@media (max-width: 480px) {
+  .tl--band .tl-item { padding: 16px 18px; }
+  .tl--band .tl-no { font-size: 40px; }
+}
