@@ -72,3 +72,11 @@ label.btn { cursor: pointer; }
 }
 .tl--band .tl-cover--banner { border-radius: 0; }
 .tl--diary .tl-cover--banner { margin-bottom: 28px; }
+
+/* ---------- 저장 창: 앱 안 브라우저 안내 ---------- */
+.inapp-note {
+  display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border-radius: 12px;
+  background: #fef3c7; color: #78350f; font-size: 13px; line-height: 1.5;
+}
+.inapp-note[hidden], .modal__btns [hidden] { display: none; }
+.modal__img { -webkit-touch-callout: default; user-select: auto; }

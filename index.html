@@ -129,9 +129,15 @@
 <div id="modal" class="modal" hidden>
   <div class="modal__box" role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <h2 id="modal-title" class="modal__title">이미지가 준비됐어요</h2>
-    <p class="modal__hint">모바일은 이미지를 길게 눌러 저장할 수 있어요.</p>
+    <p class="modal__hint" id="modal-hint">이미지를 길게 눌러 저장할 수도 있어요.</p>
+    <div id="inapp-note" class="inapp-note" hidden>
+      <b>앱 안 브라우저에서는 저장이 막힐 수 있어요.</b>
+      <span id="inapp-text">크롬이나 사파리로 열어서 저장해 주세요.</span>
+      <button type="button" class="btn" id="btn-external">다른 브라우저로 열기</button>
+    </div>
     <img id="modal-img" class="modal__img" alt="완성된 타임라인 이미지">
     <div class="modal__btns">
+      <button type="button" class="btn-primary" id="modal-share" hidden>사진에 저장 · 공유</button>
       <a id="modal-dl" class="btn-primary" download="timeline.png">다운로드</a>
       <button type="button" class="btn" id="modal-close">닫기</button>
     </div>

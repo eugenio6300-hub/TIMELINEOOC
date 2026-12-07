@@ -128,27 +128,48 @@
       .replace(/[^\w가-힣ㄱ-ㅎㅏ-ㅣ -]/g, '').trim().replace(/\s+/g, '_');
     return (base || 'timeline') + '_타임라인.png';
   }
+  var made = null; // 마지막으로 만든 이미지
   async function saveImage() {
     if (!current) { toast('먼저 결과물을 붙여넣어 주세요'); return; }
     var btns = [$('btn-save'), $('m-save')];
     btns.forEach(function (b) { b.disabled = true; b.dataset.label = b.textContent; b.textContent = '만드는 중…'; });
     try {
-      await Exporter.save(current, fileName(), openModal);
+      made = await Exporter.make(current, fileName());
+      openModal(made);
     } catch (e) {
       toast(e.message || '저장하지 못했어요');
     } finally {
       btns.forEach(function (b) { b.disabled = false; b.textContent = b.dataset.label; });
     }
   }
-  function openModal(url, name) {
-    $('modal-img').src = url;
-    $('modal-dl').href = url; $('modal-dl').download = name;
+  function openModal(r) {
+    var share = r.file && Exporter.canShareFile(r.file);
+    var inApp = Exporter.inApp();
+    $('modal-img').src = r.dataUrl;
+    $('modal-dl').href = r.dataUrl; $('modal-dl').download = r.name;
+    $('modal-share').hidden = !share;
+    $('modal-dl').hidden = share; // 폰에서 공유가 되면 공유 버튼만
+    $('modal-hint').textContent = Exporter.isMobile()
+      ? (share ? '"사진에 저장 · 공유"를 누른 뒤 "이미지 저장"을 고르세요. 이미지를 길게 눌러도 돼요.' : '이미지를 길게 눌러 "이미지 저장"을 고르세요.')
+      : '다운로드 버튼으로 PNG 파일을 받을 수 있어요.';
+    $('inapp-note').hidden = !inApp;
+    if (inApp && /iPhone|iPad|iPod/i.test(navigator.userAgent) && !/KAKAOTALK/i.test(navigator.userAgent)) {
+      $('inapp-text').textContent = '오른쪽 아래(또는 위) 메뉴에서 "Safari로 열기"를 누른 뒤 저장해 주세요.';
+      $('btn-external').hidden = true;
+    }
     $('modal').hidden = false;
-    $('modal-close').focus();
+    (share ? $('modal-share') : $('modal-close')).focus();
+  }
+  async function shareImage() {
+    if (!made) return;
+    try { await Exporter.share(made); }
+    catch (e) {
+      if (e && e.name === 'AbortError') return; // 사용자가 닫음
+      toast('공유 창을 열지 못했어요. 이미지를 길게 눌러 저장해 주세요');
+    }
   }
   function closeModal() {
     $('modal').hidden = true;
-    var u = $('modal-img').src; if (u) URL.revokeObjectURL(u);
     $('modal-img').removeAttribute('src');
   }
 
@@ -190,6 +211,10 @@
     $('m-save').addEventListener('click', saveImage);
     $('m-preview').addEventListener('click', function () { $('preview').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
     $('modal-close').addEventListener('click', closeModal);
+    $('modal-share').addEventListener('click', shareImage);
+    $('btn-external').addEventListener('click', function () {
+      if (!Exporter.openExternal()) toast('메뉴에서 "다른 브라우저로 열기"를 눌러 주세요');
+    });
     $('modal').addEventListener('click', function (e) { if (e.target === $('modal')) closeModal(); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('modal').hidden) closeModal(); });
 
