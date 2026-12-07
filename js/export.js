@@ -31,8 +31,8 @@ var Exporter = (function () {
   }
 
   // 공유 창으로 사진 저장이 되는 환경인지
-  function canShareFile(file) {
-    try { return !!(isMobile() && navigator.canShare && navigator.canShare({ files: [file] })); }
+  function canShareFile(files) {
+    try { return !!(isMobile() && navigator.canShare && navigator.canShare({ files: [].concat(files) })); }
     catch (e) { return false; }
   }
 
@@ -50,8 +50,9 @@ var Exporter = (function () {
   }
 
   // 버튼을 새로 누른 순간에 불러야 합니다(폰 브라우저 규칙)
-  async function share(result) {
-    await navigator.share({ files: [result.file], title: 'OOC 타임라인' });
+  async function share(results) {
+    var files = [].concat(results).map(function (r) { return r.file; });
+    await navigator.share({ files: files, title: 'OOC 타임라인' });
   }
 
   // 앱 안 브라우저 → 크롬/기본 브라우저로 열기 (안 되면 false)

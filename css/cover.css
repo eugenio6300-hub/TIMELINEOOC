@@ -80,3 +80,19 @@ label.btn { cursor: pointer; }
 }
 .inapp-note[hidden], .modal__btns [hidden] { display: none; }
 .modal__img { -webkit-touch-callout: default; user-select: auto; }
+
+/* ---------- 나눠서 저장 ---------- */
+.split-info { margin-left: 6px; font-weight: 700; color: #18181b; }
+.stage--pages { display: flex; flex-direction: column; gap: 20px; }
+.tl-head--mini {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
+  margin-bottom: 22px; padding-bottom: 12px; border-bottom: 1px solid rgba(127, 127, 127, 0.25);
+}
+.tl-mini-title { font-size: 15px; font-weight: 700; min-width: 0; }
+.tl-mini-page { font: 500 12px 'Space Grotesk', sans-serif; opacity: 0.6; flex-shrink: 0; }
+.tl--diary .tl-mini-title, .tl--diary .tl-mini-page { font-family: 'Gowun Batang', serif; }
+.tl--band .tl-head--mini { margin: 4px 6px 16px; }
+.modal__list { display: flex; flex-direction: column; gap: 14px; }
+.modal__item { margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.modal__cap { display: flex; justify-content: space-between; font-size: 12px; color: #52525b; }
+.modal__cap a { color: #18181b; font-weight: 700; }

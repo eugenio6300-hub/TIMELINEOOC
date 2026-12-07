@@ -1,4 +1,5 @@
-/* 사건 목록을 타임라인 화면으로 그립니다. (글자는 textContent 로 넣어 안전하게) */
+/* 사건 목록을 타임라인 화면으로 그립니다. (글자는 textContent 로 넣어 안전하게)
+   나눠 저장할 때는 build(d, { start, end, page, pages }) 로 한 장씩 만듭니다. */
 var Render = (function () {
   function el(tag, cls, text) {
     var n = document.createElement(tag);
@@ -21,6 +22,11 @@ var Render = (function () {
     return c;
   }
 
+  function titleText(d) {
+    return d.title || ((d.nameA || '이름') + ' & ' + (d.nameB || '이름'));
+  }
+
+  // 첫 장: 큰 머리
   function head(d) {
     var h = el('header', 'tl-head');
     if (d.cover) {
@@ -45,6 +51,14 @@ var Render = (function () {
     return h;
   }
 
+  // 둘째 장부터: 작은 머리
+  function miniHead(d, o) {
+    var h = el('header', 'tl-head tl-head--mini');
+    h.appendChild(el('span', 'tl-mini-title', titleText(d)));
+    h.appendChild(el('span', 'tl-mini-page', o.page + ' / ' + o.pages));
+    return h;
+  }
+
   function item(ev, i, n, d) {
     var li = el('li', 'tl-item');
     var band = Color.mix(d.s, d.p, n > 1 ? i / (n - 1) : 1);
@@ -64,23 +78,36 @@ var Render = (function () {
   }
 
   // d = { events, nameA, nameB, title, theme, p, s, cover, coverMode, coverOpacity, coverRatio }
-  function draw(stage, d) {
-    stage.textContent = '';
-    if (!d.events.length) return null;
+  // o = { start, end, page, pages } (생략하면 전체 한 장)
+  function build(d, o) {
+    o = o || {};
+    var n = d.events.length;
+    var start = o.start || 0, end = o.end == null ? n : o.end;
+    var page = o.page || 1, pages = o.pages || 1;
 
-    var root = el('article', 'tl tl--' + d.theme);
+    var root = el('article', 'tl tl--' + d.theme + (page > 1 ? ' tl--cont' : ''));
     var v = Color.vars(d.p, d.s);
     Object.keys(v).forEach(function (k) { root.style.setProperty(k, v[k]); });
 
-    root.appendChild(head(d));
+    root.appendChild(page === 1 ? head(d) : miniHead(d, { page: page, pages: pages }));
     var ol = el('ol', 'tl-list');
-    d.events.forEach(function (ev, i) { ol.appendChild(item(ev, i, d.events.length, d)); });
+    for (var i = start; i < end; i++) ol.appendChild(item(d.events[i], i, n, d));
     root.appendChild(ol);
-    root.appendChild(el('footer', 'tl-foot', 'made with OOC 타임라인'));
 
-    stage.appendChild(root);
+    var foot = 'made with OOC 타임라인';
+    if (pages > 1) foot = page + ' / ' + pages + '  ·  ' + foot;
+    root.appendChild(el('footer', 'tl-foot', foot));
     return root;
   }
 
-  return { draw: draw };
+  // 한 장 그리기 (나누기 없을 때)
+  function draw(stage, d) {
+    stage.textContent = '';
+    if (!d.events.length) return [];
+    var node = build(d);
+    stage.appendChild(node);
+    return [node];
+  }
+
+  return { draw: draw, build: build };
 })();

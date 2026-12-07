@@ -22,9 +22,10 @@
 
   var state = {
     text: '', nameA: '', nameB: '', title: '', theme: 'line', p: '#e11d48', s: '#fde4ea',
-    cover: '', coverMode: 'bg', coverOpacity: 35, coverRatio: 3
+    cover: '', coverMode: 'bg', coverOpacity: 35, coverRatio: 3,
+    split: false, splitRule: '9:16', splitCount: 3
   };
-  var current = null; // 지금 그려진 타임라인 요소
+  var current = []; // 지금 그려진 타임라인 장(요소)들
 
   function load() {
     try {
@@ -64,7 +65,7 @@
     else if (!events.length) st.textContent = '사건을 찾지 못했어요. "# 사건 1" 형식인지 확인해 주세요';
     else st.textContent = '인식된 사건 ' + events.length + '개' + (headers > Parser.MAX ? ' (10개까지만 표시)' : '');
     $('empty').hidden = events.length > 0;
-    current = Render.draw($('stage'), {
+    current = Split.draw($('stage'), {
       events: events, nameA: state.nameA.trim(), nameB: state.nameB.trim(),
       title: state.title.trim(), theme: state.theme, p: state.p, s: state.s,
       cover: state.cover, coverMode: state.coverMode, coverOpacity: state.coverOpacity, coverRatio: state.coverRatio
@@ -128,30 +129,55 @@
       .replace(/[^\w가-힣ㄱ-ㅎㅏ-ㅣ -]/g, '').trim().replace(/\s+/g, '_');
     return (base || 'timeline') + '_타임라인.png';
   }
-  var made = null; // 마지막으로 만든 이미지
+  var made = []; // 마지막으로 만든 이미지들
   async function saveImage() {
-    if (!current) { toast('먼저 결과물을 붙여넣어 주세요'); return; }
+    if (!current.length) { toast('먼저 결과물을 붙여넣어 주세요'); return; }
     var btns = [$('btn-save'), $('m-save')];
-    btns.forEach(function (b) { b.disabled = true; b.dataset.label = b.textContent; b.textContent = '만드는 중…'; });
+    btns.forEach(function (b) { b.disabled = true; b.dataset.label = b.textContent; });
     try {
-      made = await Exporter.make(current, fileName());
-      openModal(made);
+      var base = fileName().replace(/\.png$/, ''), list = [];
+      for (var i = 0; i < current.length; i++) {
+        btns.forEach(function (b) { b.textContent = current.length > 1 ? '만드는 중 ' + (i + 1) + '/' + current.length : '만드는 중…'; });
+        var name = current.length > 1 ? base + '_' + (i + 1) + '.png' : base + '.png';
+        list.push(await Exporter.make(current[i], name));
+      }
+      made = list;
+      openModal(list);
     } catch (e) {
       toast(e.message || '저장하지 못했어요');
     } finally {
       btns.forEach(function (b) { b.disabled = false; b.textContent = b.dataset.label; });
     }
   }
-  function openModal(r) {
-    var share = r.file && Exporter.canShareFile(r.file);
-    var inApp = Exporter.inApp();
-    $('modal-img').src = r.dataUrl;
-    $('modal-dl').href = r.dataUrl; $('modal-dl').download = r.name;
+  function openModal(list) {
+    var files = list.map(function (r) { return r.file; }).filter(Boolean);
+    var share = files.length === list.length && Exporter.canShareFile(files);
+    var inApp = Exporter.inApp(), many = list.length > 1;
+    var box = $('modal-list'); box.textContent = '';
+    list.forEach(function (r, i) {
+      var fig = document.createElement('figure'); fig.className = 'modal__item';
+      var img = document.createElement('img');
+      img.className = 'modal__img'; img.src = r.dataUrl; img.alt = '타임라인 이미지 ' + (i + 1);
+      fig.appendChild(img);
+      if (many) {
+        var cap = document.createElement('figcaption'); cap.className = 'modal__cap';
+        cap.appendChild(document.createTextNode((i + 1) + ' / ' + list.length));
+        if (!Exporter.isMobile()) {
+          var a = document.createElement('a'); a.href = r.dataUrl; a.download = r.name; a.textContent = '이 장만 받기';
+          cap.appendChild(a);
+        }
+        fig.appendChild(cap);
+      }
+      box.appendChild(fig);
+    });
+    $('modal-title').textContent = many ? '이미지 ' + list.length + '장이 준비됐어요' : '이미지가 준비됐어요';
     $('modal-share').hidden = !share;
-    $('modal-dl').hidden = share; // 폰에서 공유가 되면 공유 버튼만
+    $('modal-share').textContent = many ? list.length + '장 모두 사진에 저장 · 공유' : '사진에 저장 · 공유';
+    $('modal-dl').hidden = share;
+    $('modal-dl').textContent = many ? list.length + '장 모두 다운로드' : '다운로드';
     $('modal-hint').textContent = Exporter.isMobile()
-      ? (share ? '"사진에 저장 · 공유"를 누른 뒤 "이미지 저장"을 고르세요. 이미지를 길게 눌러도 돼요.' : '이미지를 길게 눌러 "이미지 저장"을 고르세요.')
-      : '다운로드 버튼으로 PNG 파일을 받을 수 있어요.';
+      ? (share ? '공유 버튼을 누른 뒤 "이미지 저장"을 고르세요. 이미지를 하나씩 길게 눌러도 돼요.' : '이미지를 하나씩 길게 눌러 "이미지 저장"을 고르세요.')
+      : (many ? '"모두 다운로드"를 누르면 순서대로 받아져요. 여러 파일 다운로드를 허용해 주세요.' : '다운로드 버튼으로 PNG 파일을 받을 수 있어요.');
     $('inapp-note').hidden = !inApp;
     if (inApp && /iPhone|iPad|iPod/i.test(navigator.userAgent) && !/KAKAOTALK/i.test(navigator.userAgent)) {
       $('inapp-text').textContent = '오른쪽 아래(또는 위) 메뉴에서 "Safari로 열기"를 누른 뒤 저장해 주세요.';
@@ -161,16 +187,24 @@
     (share ? $('modal-share') : $('modal-close')).focus();
   }
   async function shareImage() {
-    if (!made) return;
+    if (!made.length) return;
     try { await Exporter.share(made); }
     catch (e) {
       if (e && e.name === 'AbortError') return; // 사용자가 닫음
       toast('공유 창을 열지 못했어요. 이미지를 길게 눌러 저장해 주세요');
     }
   }
+  function downloadAll() {
+    made.forEach(function (r, i) {
+      setTimeout(function () {
+        var a = document.createElement('a'); a.href = r.dataUrl; a.download = r.name;
+        document.body.appendChild(a); a.click(); a.remove();
+      }, i * 400);
+    });
+  }
   function closeModal() {
     $('modal').hidden = true;
-    $('modal-img').removeAttribute('src');
+    $('modal-list').textContent = '';
   }
 
   /* ---------- 시작 ---------- */
@@ -180,6 +214,7 @@
     $('name-a').value = state.nameA; $('name-b').value = state.nameB; $('title').value = state.title;
     buildThemes(); buildPalettes(); setColors(state.p, state.s); bindColor('p'); bindColor('s');
     Cover.init(state, update, toast);
+    Split.init(state, update);
 
     $('ooc').addEventListener('input', function (e) { state.text = e.target.value; update(); });
     [['name-a', 'nameA'], ['name-b', 'nameB'], ['title', 'title']].forEach(function (x) {
@@ -212,6 +247,7 @@
     $('m-preview').addEventListener('click', function () { $('preview').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
     $('modal-close').addEventListener('click', closeModal);
     $('modal-share').addEventListener('click', shareImage);
+    $('modal-dl').addEventListener('click', downloadAll);
     $('btn-external').addEventListener('click', function () {
       if (!Exporter.openExternal()) toast('메뉴에서 "다른 브라우저로 열기"를 눌러 주세요');
     });
